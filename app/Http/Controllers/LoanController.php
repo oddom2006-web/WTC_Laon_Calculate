@@ -119,4 +119,114 @@ class LoanController extends Controller
             'schedule'
         ));
     }
+        // Display All Loan History
+    public function history()
+    {
+        $loans = Loan::orderBy('id', 'asc')->paginate(10);
+
+        return view('loans.history', compact('loans'));
+    }
+
+        // Display Individual Loan Details
+    public function show(Loan $loan)
+    {
+        $loanAmount = (float) $loan->loan_amount;
+        $annualRate = (float) $loan->annual_interest_rate;
+        $months = $loan->duration_months;
+
+        $monthlyRate = $annualRate / 12 / 100;
+
+        $emi = (float) $loan->monthly_emi;
+
+        $balance = $loanAmount;
+        $schedule = [];
+
+        $startDate = Carbon::parse($loan->start_date);
+
+        for ($i = 1; $i <= $months; $i++) {
+
+            $interest = round($balance * $monthlyRate, 2);
+
+            $principal = round($emi - $interest, 2);
+
+            if ($principal >= $balance) {
+                $principal = $balance;
+                $payment = round($principal + $interest, 2);
+            } else {
+                $payment = $emi;
+            }
+
+            $balance = round($balance - $principal, 2);
+
+            $paymentDate = $startDate->copy()
+                ->addMonthsNoOverflow($i);
+
+            $schedule[] = [
+                'month' => $i,
+                'payment_date' => $paymentDate->format('Y-m-d'),
+                'payment' => $payment,
+                'principal' => $principal,
+                'interest' => $interest,
+                'balance' => $balance,
+            ];
+        }
+
+        return view('loans.result', compact('loan', 'schedule'));
+    }
+        // Delete Loan
+    public function destroy(Loan $loan)
+    {
+        $loan->delete();
+
+        return redirect()
+            ->route('loans.history')
+            ->with('success', 'Loan deleted successfully!');
+    }
+        // Display Dashboard
+    public function dashboard()
+    {
+        // Get all loan records
+        $loans = Loan::latest()->get();
+
+        // Calculate summary statistics
+        $totalLoans = $loans->count();
+
+        $totalLoanAmount = $loans->sum('loan_amount');
+
+        $totalInterest = $loans->sum('total_interest');
+
+        $totalPayment = $loans->sum('total_payment');
+
+        // Get recent loans
+        $recentLoans = Loan::latest()->take(5)->get();
+
+        // Prepare monthly statistics for the last 6 months
+        $monthlyLabels = [];
+        $monthlyLoanAmounts = [];
+
+        for ($i = 5; $i >= 0; $i--) {
+
+            $date = now()->startOfMonth()->subMonths($i);
+
+            $monthlyLabels[] = $date->format('M Y');
+
+            $monthlyLoanAmounts[] = $loans
+                ->filter(function ($loan) use ($date) {
+
+                    return $loan->created_at->format('Y-m') === $date->format('Y-m');
+
+                })
+                ->sum('loan_amount');
+        }
+
+        return view('loans.dashboard', compact(
+            'totalLoans',
+            'totalLoanAmount',
+            'totalInterest',
+            'totalPayment',
+            'recentLoans',
+            'monthlyLabels',
+            'monthlyLoanAmounts'
+        ));
+    }
 }
