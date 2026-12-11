@@ -82,7 +82,7 @@
                         </td>
 
                         <td>
-                            {{ $loan->annual_interest_rate }}%
+                            {{ number_format((float) $loan->annual_interest_rate, 2) }}%
                         </td>
 
                         <td class="text-primary fw-bold">

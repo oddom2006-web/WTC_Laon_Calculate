@@ -17,7 +17,7 @@ class LoanController extends Controller
     // Calculate Loan
     public function calculate(Request $request)
     {
-        // 1. Validate User Input
+        // 1.Validate User Input
         $validated = $request->validate([
             'loan_amount' => 'required|numeric|min:0.01',
             'duration' => 'required|integer|min:1|max:600',
@@ -26,20 +26,20 @@ class LoanController extends Controller
             'start_date' => 'required|date',
         ]);
 
-        // 2. Get Input Values
+        // 2.Get Input Values
         $loanAmount = (float) $validated['loan_amount'];
         $duration = (int) $validated['duration'];
         $annualRate = (float) $validated['annual_interest_rate'];
 
-        // 3. Convert Duration into Months
+        // 3.Convert Duration into Months
         $months = $validated['duration_type'] === 'year'
             ? $duration * 12
             : $duration;
 
-        // 4. Calculate Monthly Interest Rate
+        // 4.Calculate Monthly Interest Rate
         $monthlyRate = $annualRate / 12 / 100;
 
-        // 5. Calculate EMI
+        // 5.Calculate EMI
         if ($monthlyRate == 0) {
             $emi = $loanAmount / $months;
         } else {
@@ -54,7 +54,7 @@ class LoanController extends Controller
 
         $emi = round($emi, 2);
 
-        // 6. Generate Payment Schedule
+        // 6.Generate Payment Schedule
         $balance = $loanAmount;
         $schedule = [];
 
@@ -113,7 +113,7 @@ class LoanController extends Controller
             'total_interest' => round($totalInterest, 2),
         ]);
 
-        // 8. Display Results
+        // 8.Display Results
         return view('loans.result', compact(
             'loan',
             'schedule'
@@ -186,7 +186,7 @@ class LoanController extends Controller
     public function dashboard()
     {
         // Get all loan records
-        $loans = Loan::latest()->get();
+        $loans = Loan::latest()->get(); 
 
         // Calculate summary statistics
         $totalLoans = $loans->count();
@@ -198,7 +198,11 @@ class LoanController extends Controller
         $totalPayment = $loans->sum('total_payment');
 
         // Get recent loans
-        $recentLoans = Loan::latest()->take(5)->get();
+        $recentLoans = Loan::orderByDesc('id')
+            ->take(5)
+            ->get()
+            ->sortBy('id')
+            ->values();
 
         // Prepare monthly statistics for the last 6 months
         $monthlyLabels = [];
