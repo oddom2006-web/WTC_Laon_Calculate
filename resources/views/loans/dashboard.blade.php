@@ -13,7 +13,7 @@
     </h2>
 
     <p class="text-muted">
-        Overview of your loan management system.
+        Overview of loan management system
     </p>
 
 </div>

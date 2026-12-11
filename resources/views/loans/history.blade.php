@@ -13,7 +13,7 @@
         </h2>
 
         <p class="text-muted">
-            View and manage your previously calculated loans.
+            View and manage previously calculated loans
         </p>
     </div>
 

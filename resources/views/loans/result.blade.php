@@ -14,7 +14,7 @@
         </h2>
 
         <p class="text-muted">
-            Your loan repayment summary and schedule.
+            The loan repayment summary and schedule
         </p>
     </div>
 

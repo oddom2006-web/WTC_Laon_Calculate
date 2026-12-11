@@ -16,7 +16,7 @@
             </h2>
 
             <p class="text-muted">
-                Enter your loan information to calculate monthly payments.
+                Enter the loan information to calculate monthly payments
             </p>
         </div>
 
